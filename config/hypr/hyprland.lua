@@ -1,0 +1,564 @@
+-- This is an example Hyprland Lua config file.
+-- Refer to the wiki for more information.
+-- https://wiki.hypr.land/configuring/
+
+-- Please note not all available settings / options are set here.
+-- For a full list, see the wiki
+
+-- You can (and should!!) split this configuration into multiple files
+-- Create your files separately and then require them like this:
+-- require("myColors")
+
+
+------------------
+---- MONITORS ----
+------------------
+
+-- See https://wiki.hypr.land/configuring/core/monitors/
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = "auto",
+})
+
+
+---------------------
+---- MY PROGRAMS ----
+---------------------
+
+-- Set programs that you use
+local terminal    = "foot"
+local fileManager = "luciole"
+local menu        = "noctalia msg panel-toggle launcher"
+
+
+-------------------
+---- AUTOSTART ----
+-------------------
+
+-- See https://wiki.hypr.land/configuring/core/autostart/
+
+-- Autostart necessary processes (like notifications daemons, status bars, etc.)
+-- Or execute your favorite apps at launch like this:
+--
+-- hl.on("hyprland.start", function ()
+--   hl.exec_cmd(terminal)
+--   hl.exec_cmd("nm-applet")
+--   hl.exec_cmd("waybar & hyprpaper & firefox")
+-- end)
+
+
+-------------------------------
+---- ENVIRONMENT VARIABLES ----
+-------------------------------
+
+-- See https://wiki.hypr.land/configuring/core/environment-variables/
+
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+
+-----------------------
+----- PERMISSIONS -----
+-----------------------
+
+-- See https://wiki.hypr.land/configuring/core/advanced-configuration/permissions/
+-- Please note permission changes here require a Hyprland restart and are not applied on-the-fly
+-- for security reasons
+
+-- hl.config({
+--   ecosystem = {
+--     enforce_permissions = true,
+--   },
+-- })
+
+-- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
+-- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
+-- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
+
+
+-----------------------
+---- LOOK AND FEEL ----
+-----------------------
+
+-- Set to true to disable compositor motion while keeping Rose Glass decoration.
+local reduced_motion = false
+
+-- Refer to https://wiki.hypr.land/configuring/core/config-options/
+hl.config({
+    general = {
+        gaps_in  = 5,
+        gaps_out = 12,
+
+        border_size = 2,
+
+        col = {
+            active_border   = { colors = {"rgba(ffb8dcee)", "rgba(e563a9ee)"}, angle = 45 },
+            inactive_border = "rgba(80547399)",
+        },
+
+        -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
+        resize_on_border = true,
+
+        snap = { enabled = true },
+
+        -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
+        allow_tearing = false,
+
+        layout = "dwindle",
+    },
+
+    decoration = {
+        rounding       = 13,
+        rounding_power = 2,
+
+        -- Change transparency of focused and unfocused windows
+        active_opacity   = 1.0,
+        inactive_opacity = 1.0,
+
+        dim_inactive = true,
+        dim_strength = 0.07,
+
+        shadow = {
+            enabled      = true,
+            range        = 16,
+            render_power = 3,
+            color          = 0xcc110916,
+            color_inactive = 0x88110916,
+        },
+
+        glow = {
+            enabled        = true,
+            range          = 8,
+            color          = 0x35ffb8dc,
+            color_inactive = 0x00805473,
+        },
+
+        motion_blur = {
+            enabled = not reduced_motion,
+            samples = 4,
+        },
+
+        wobble = {
+            enabled   = not reduced_motion,
+            damping   = 24.21279333,
+            stiffness = 238.1191,
+            intensity = 0.06,
+        },
+
+        blur = {
+            popups    = true,
+            special   = true,
+            enabled   = true,
+            size      = 7,
+            passes    = 2,
+            vibrancy  = 0.1696,
+        },
+    },
+
+    animations = {
+        enabled = not reduced_motion,
+    },
+})
+
+-- Rose Glass compositor animations
+hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
+hl.curve("quick",        { type = "bezier", points = { {0.15, 0}, {0.1, 1} } })
+hl.curve("easy",         { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
+
+hl.animation({ leaf = "global",              enabled = true, speed = 2.4,  bezier = "easeOutQuint" })
+hl.animation({ leaf = "windowsIn",          enabled = true, speed = 4.1,  spring = "easy",         style = "popin 92%" })
+hl.animation({ leaf = "windowsOut",         enabled = true, speed = 1.5,  bezier = "easeOutQuint", style = "popin 92%" })
+hl.animation({ leaf = "windowsMove",        enabled = true, speed = 4.79, spring = "easy" })
+
+hl.animation({ leaf = "fade",               enabled = true, speed = 1.7,  bezier = "quick" })
+hl.animation({ leaf = "fadeShadow",         enabled = true, speed = 2.0,  bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadeGlow",           enabled = true, speed = 2.0,  bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadeDpms",            enabled = true, speed = 2.4,  bezier = "easeOutQuint" })
+hl.animation({ leaf = "border",              enabled = true, speed = 2.0,  bezier = "easeOutQuint" })
+hl.animation({ leaf = "borderangle",         enabled = true, speed = 2.4,  bezier = "easeOutQuint", style = "once" })
+
+hl.animation({ leaf = "layersIn",           enabled = true, speed = 2.0,  bezier = "easeOutQuint", style = "popin 96%" })
+hl.animation({ leaf = "layersOut",          enabled = true, speed = 1.5,  bezier = "easeOutQuint", style = "popin 96%" })
+hl.animation({ leaf = "workspaces",          enabled = true, speed = 2.2,  bezier = "easeOutQuint", style = "slidefade 12%" })
+hl.animation({ leaf = "specialWorkspace",    enabled = true, speed = 2.4,  bezier = "easeOutQuint", style = "slidefadevert 15%" })
+hl.animation({ leaf = "zoomFactor",          enabled = true, speed = 2.0,  bezier = "quick" })
+hl.animation({ leaf = "monitorAdded",        enabled = true, speed = 2.4,  bezier = "easeOutQuint" })
+
+-- Ref https://wiki.hypr.land/configuring/core/rules/workspace-rules/
+-- "Smart gaps" / "No gaps when only"
+-- uncomment all if you wish to use that.
+-- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+-- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+-- hl.window_rule({
+--     name  = "no-gaps-wtv1",
+--     match = { float = false, workspace = "w[tv1]" },
+--     border_size = 0,
+--     rounding    = 0,
+-- })
+-- hl.window_rule({
+--     name  = "no-gaps-f1",
+--     match = { float = false, workspace = "f[1]" },
+--     border_size = 0,
+--     rounding    = 0,
+-- })
+
+-- See https://wiki.hypr.land/configuring/layouts/dwindle-layout/ for more
+hl.config({
+    dwindle = {
+        preserve_split = true, -- You probably want this
+    },
+})
+
+-- See https://wiki.hypr.land/configuring/layouts/master-layout/ for more
+hl.config({
+    master = {
+        new_status = "master",
+    },
+})
+
+-- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/ for more
+hl.config({
+    scrolling = {
+        fullscreen_on_one_column = true,
+    },
+})
+
+----------------
+----  MISC  ----
+----------------
+
+hl.config({
+    misc = {
+        force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
+        disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
+    },
+})
+
+
+----------------
+---- LAYERS ----
+----------------
+
+hl.config({
+    layers = {
+        allow_new_top_layers_over_existing_fullscreen = true, -- Set to false to make newly mapped top layers render below existing covering fullscreen window
+    },
+})
+
+
+---------------
+---- INPUT ----
+---------------
+
+hl.config({
+    input = {
+        kb_layout  = "br",
+        kb_variant = "",
+        kb_model   = "",
+        kb_options = "",
+        kb_rules   = "",
+
+        follow_mouse = 0,
+
+        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+
+        touchpad = {
+            natural_scroll = false,
+        },
+    },
+})
+
+hl.gesture({
+    fingers = 3,
+    direction = "horizontal",
+    action = "workspace"
+})
+
+-- Example per-device config
+-- See https://wiki.hypr.land/configuring/core/devices/ for more
+hl.device({
+    name        = "epic-mouse-v1",
+    sensitivity = -0.5,
+})
+
+
+---------------------
+---- KEYBINDINGS ----
+---------------------
+
+local mainMod = "SUPER" -- Sets "Windows" key as main modifier
+
+-- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+-- closeWindowBind:set_enabled(false)
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+
+-- Keep directional focus separate from Windows-style window shortcuts.
+hl.bind(mainMod .. " + CTRL + left",  hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + CTRL + up",    hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + CTRL + down",  hl.dsp.focus({ direction = "down" }))
+hl.bind("ALT + F4", hl.dsp.window.close())
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold all"))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold all reverse"))
+hl.bind(mainMod .. " + up", hl.dsp.window.fullscreen({ mode = "maximized", action = "set" }))
+hl.bind(mainMod .. " + down", hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
+
+function minimize_window()
+    local window = hl.get_active_window()
+    if not window or window.workspace.name == "special:minimized" then return end
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
+    hl.dispatch(hl.dsp.window.move({ window = window, workspace = "special:minimized", follow = false }))
+end
+
+function restore_window()
+    for _, window in ipairs(hl.get_windows()) do
+        if window.workspace.name == "special:minimized" then
+            hl.dispatch(hl.dsp.window.move({ window = window, workspace = hl.get_active_workspace() }))
+            return
+        end
+    end
+end
+
+hl.bind(mainMod .. " + minus", minimize_window)
+hl.bind(mainMod .. " + SHIFT + minus", restore_window)
+
+if hl.plugin and hl.plugin.hyprbars then
+    hl.config({ plugin = { hyprbars = {
+        bar_height = 24,
+        bar_color = "rgb(302037)",
+        bar_title_enabled = false,
+        bar_text_align = "left",
+        bar_padding = 9,
+        bar_button_padding = 6,
+        bar_part_of_window = true,
+        bar_precedence_over_border = true,
+        icon_on_hover = false,
+        inactive_button_color = "rgb(795b83)",
+        on_double_click = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+    } } })
+
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(ffa5c3)", fg_color = "rgb(302037)", size = 12, icon = "",
+        action = [[hyprctl dispatch 'hl.dsp.window.close()']],
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(dbb5fa)", fg_color = "rgb(302037)", size = 12, icon = "",
+        action = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(b492cf)", fg_color = "rgb(302037)", size = 12, icon = "",
+        action = [[hyprctl eval 'minimize_window()']],
+    })
+end
+
+-- Switch workspaces with mainMod + [0-9]
+-- Move active window to a workspace with mainMod + SHIFT + [0-9]
+for i = 1, 10 do
+    local key = i % 10 -- 10 maps to key 0
+    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
+    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+end
+
+-- Example special workspace (scratchpad)
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+
+-- Scroll through existing workspaces with mainMod + scroll
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+
+-- Move/resize windows with mainMod + LMB/RMB and dragging
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Laptop multimedia keys for volume and LCD brightness
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+
+-- Requires playerctl
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+
+
+--------------------------------
+---- WINDOWS AND WORKSPACES ----
+--------------------------------
+
+-- See https://wiki.hypr.land/configuring/core/rules/
+
+-- Example window rules that are useful
+
+local suppressMaximizeRule = hl.window_rule({
+    -- Ignore maximize requests from all apps. You'll probably like this.
+    name  = "suppress-maximize-events",
+    match = { class = ".*" },
+
+    suppress_event = "maximize",
+})
+suppressMaximizeRule:set_enabled(false)
+
+-- shortcut: floating windows approximate Windows; Snap Layouts needs a separate implementation.
+hl.window_rule({ name = "windows-floating", match = { class = ".*" }, float = true })
+
+hl.window_rule({
+    -- Fix some dragging issues with XWayland
+    name  = "fix-xwayland-drags",
+    match = {
+        class      = "^$",
+        title      = "^$",
+        xwayland   = true,
+        float      = true,
+        fullscreen = false,
+        pin        = false,
+    },
+
+    no_focus = true,
+})
+
+-- Layer rules also return a handle.
+-- local overlayLayerRule = hl.layer_rule({
+--     name  = "no-anim-overlay",
+--     match = { namespace = "^my-overlay$" },
+--     no_anim = true,
+-- })
+-- overlayLayerRule:set_enabled(false)
+
+-- Hyprland-run windowrule
+hl.window_rule({
+    name  = "move-hyprland-run",
+    match = { class = "hyprland-run" },
+
+    move  = "20 monitor_h-120",
+    float = true,
+})
+
+-- Rose Glass desktop
+hl.layer_rule({ match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.15, animation = "slide bottom" })
+hl.layer_rule({ match = { namespace = "^noctalia-panel$" }, blur = true, ignore_alpha = 0.15 })
+hl.layer_rule({ match = { namespace = "^fuzzel$" }, blur = true, ignore_alpha = 0.15, animation = "popin 96%" })
+hl.layer_rule({ match = { namespace = "^rofi$" }, blur = true, ignore_alpha = 0.15, animation = "slide bottom" })
+hl.layer_rule({ match = { namespace = "^mako$" }, blur = true, ignore_alpha = 0.15, animation = "slide right" })
+hl.window_rule({ match = { class = "^foot$" }, opacity = "0.96 0.91 1.0" })
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("swaybg -i ~/.config/hypr/rose-glass/wallpaper.png -m fill")
+    hl.exec_cmd("noctalia --daemon")
+    hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload")
+end)
+
+hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+
+
+hl.window_rule({ match = { class = "^org[.]kde[.]dolphin$" }, opacity = "0.96 0.93 1.0" })
+
+-- Idioma dos aplicativos iniciados pelo desktop.
+hl.env("LANG", "pt_BR.UTF-8")
+hl.env("LANGUAGE", "pt_BR:pt")
+hl.env("LC_MESSAGES", "pt_BR.UTF-8")
+hl.env("LC_TIME", "pt_BR.UTF-8")
+
+-- For Noctalia Color templates
+require("noctalia").apply_theme()
+
+-- Maximized windows meet the workarea without an outer rim or rounded gaps.
+hl.window_rule({
+    name = "maximized-borderless",
+    match = { fullscreen = 1 },
+    border_size = 0,
+    rounding = 0,
+    no_shadow = true,
+})
+
+-- Keep floating titlebars below the monitor's reserved top panel.
+local titlebar_pointer_held = false
+local function keep_titlebars_visible()
+    if titlebar_pointer_held then return end
+    for _, window in ipairs(hl.get_windows()) do
+        if window.mapped and window.floating and (window.fullscreen or 0) == 0 and window.monitor then
+            local monitor = window.monitor
+            local at = window.at
+            local reserved = monitor.reserved
+            local x = at.x or at[1]
+            local y = at.y or at[2]
+            local top = type(reserved) == "table" and (reserved.top or reserved[2] or 0) or 0
+            -- Hyprbars occupies 24 px above the client; leave the 2 px rim accessible.
+            local minimum = monitor.y + top + 26
+            if y and x and y < minimum then
+                hl.dispatch(hl.dsp.window.move({window=window, x=x, y=minimum, relative=false}))
+            end
+        end
+    end
+end
+titlebar_guard = hl.timer(keep_titlebars_visible, {timeout=50, type="repeat"})
+hl.on("window.open", keep_titlebars_visible)
+hl.on("monitor.layout_changed", keep_titlebars_visible)
+
+-- Observe buttons without consuming the application's click or drag.
+for _, button in ipairs({272, 273, 274}) do
+    hl.bind("mouse:" .. button, function()
+        titlebar_pointer_held = true
+    end, {non_consuming=true, ignore_mods=true})
+    hl.bind("mouse:" .. button, function()
+        titlebar_pointer_held = false
+    end, {non_consuming=true, ignore_mods=true, release=true})
+end
+
+-- Reveal Noctalia anywhere on the bottom edge; keep it open while using its region.
+local edge_dock_visible = false
+local edge_dock_monitor = nil
+local edge_dock_menu_open = false
+
+-- The dock menu extends beyond the normal hide zone.
+hl.bind("mouse:273", function()
+    if not edge_dock_visible then return end
+    local cursor = hl.get_cursor_pos()
+    if not cursor then return end
+    for _, layer in ipairs(hl.get_layers()) do
+        if layer.mapped and layer.namespace == "noctalia-dock"
+            and cursor.x >= layer.x and cursor.x < layer.x + layer.w
+            and cursor.y >= layer.y and cursor.y < layer.y + layer.h then
+            edge_dock_menu_open = true
+            return
+        end
+    end
+end, {non_consuming=true, ignore_mods=true, transparent=true})
+
+for _, key in ipairs({"mouse:272", "Escape", "Return"}) do
+    hl.bind(key, function()
+        edge_dock_menu_open = false
+    end, {non_consuming=true, ignore_mods=true, transparent=true, release=true})
+end
+edge_dock_timer = hl.timer(function()
+    local cursor = hl.get_cursor_pos()
+    if not cursor then return end
+    local x, y = cursor.x or cursor[1], cursor.y or cursor[2]
+    local monitor = hl.get_monitor_at(x, y)
+    if not monitor then return end
+    local bottom = monitor.y + monitor.height / monitor.scale
+    if y >= bottom - 3 then
+        if not edge_dock_visible then
+            edge_dock_visible = true
+            edge_dock_monitor = monitor.name
+            hl.exec_cmd([[sh ~/.config/hypr/rose-glass/dock-edge.sh show]])
+        end
+    elseif edge_dock_visible and not edge_dock_menu_open and (monitor.name ~= edge_dock_monitor or y < bottom - 110) then
+        edge_dock_visible = false
+        hl.exec_cmd([[sh ~/.config/hypr/rose-glass/dock-edge.sh hide]])
+    end
+end, {timeout=60, type="repeat"})

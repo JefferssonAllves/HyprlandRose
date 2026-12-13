@@ -1,0 +1,168 @@
+config_version = 20
+
+[audio]
+colorize_icons = true
+enable_overdrive = true
+
+[bar.main]
+background_opacity = 0.45
+border = "primary"
+border_width = 0.0
+contact_shadow = true
+enabled = true
+end = [ "volume", "bluetooth", "battery", "network", "control-center" ]
+font_weight = 600
+margin_opposite_edge = 20
+padding = 32
+radius = 22
+radius_bottom_left = 22
+radius_bottom_right = 22
+radius_top_left = 22
+radius_top_right = 22
+scale = 1.1500000096857548
+shadow = true
+start = [ "cpu" ]
+thickness = 39
+
+[bluetooth]
+connect_when_enabled = true
+connection_notifications = true
+
+[calendar]
+enabled = true
+
+[control_center]
+hidden_tabs = [ "system", "notifications", "screen-time" ]
+show_avatar_border = true
+show_shortcut_labels = false
+
+[dock]
+auto_hide = false
+auto_hide_reveal_delay_ms = 0
+background_opacity = 0.5799999870359898
+border = "primary"
+border_width = 0.0
+cross_axis_padding = 0
+enabled = false
+icon_shadow = true
+icon_size = 35
+inactive_opacity = 1.0
+item_spacing = 12
+launcher_icon = "grid-dots"
+launcher_position = "start"
+layer = "overlay"
+magnification = true
+magnification_scale = 1.12
+main_axis_padding = 17
+pinned = [ "dev.noctalia.luciole" ]
+radius = 80
+radius_bottom_left = 24
+radius_bottom_right = 24
+radius_top_left = 24
+radius_top_right = 24
+reserve_space = false
+shadow = true
+show_dots = true
+show_running = true
+smart_auto_hide = false
+
+[hot_corners]
+delay_ms = 150
+enabled = true
+
+    [hot_corners.top_left]
+    action = "launcher"
+
+    [hot_corners.top_right]
+    action = "window_switcher"
+
+[location]
+auto_locate = false
+
+[plugins]
+enabled = []
+
+[shell]
+corner_radius_scale = 1.9500000290572643
+font_family = "Nunito"
+offline_mode = false
+panel_anchor_bar = "main"
+settings_window_translucent = true
+
+    [shell.animation]
+    enabled = true
+    speed = 1.35
+
+    [shell.launcher]
+    app_grid = true
+    category_icons_only = true
+    compact = false
+    pinned = []
+    show_app_actions = true
+    show_app_origin_indicator = false
+    show_navigation_labels = false
+    show_session_button = false
+    width = 1080
+
+    [shell.panel]
+    border_width = 7.0
+    control_center_placement = "attached"
+    control_center_position = "top_center"
+    floating_offset = 70
+    open_near_click_control_center = true
+
+    [shell.screen_corners]
+    enabled = true
+    size = 41
+
+    [shell.screenshot]
+    confirm_region = true
+    remember_last_region = true
+    show_cursor = true
+
+    [shell.window_switcher]
+    mru = true
+
+[theme.templates]
+builtin_ids = [ "btop", "hyprland" ]
+community_ids = []
+
+[wallpaper.default]
+path = "~/.config/hypr/rose-glass/wallpaper.png"
+
+[wallpaper.last]
+path = "~/.config/hypr/rose-glass/wallpaper.png"
+
+[widget.battery]
+color = "#FFFFFF"
+icon_color = "#FFFFFF"
+
+[widget.bluetooth]
+color = "#FFFFFF"
+icon_color = "#FFFFFF"
+
+[widget.clock]
+color = "#FFFFFF"
+format = "{:%d/%m · %H:%M}"
+interactive = true
+show_tooltip = true
+tooltip_format = "{:%A, %d de %B de %Y}"
+
+[widget.control-center]
+color = "#FFFFFF"
+glyph = "settings"
+icon_color = "#FFFFFF"
+
+[widget.cpu]
+color = "#FFFFFF"
+icon_color = "#FFFFFF"
+
+[widget.network]
+color = "#FFFFFF"
+icon_color = "#FFFFFF"
+show_label = false
+
+[widget.volume]
+color = "#FFFFFF"
+icon_color = "#FFFFFF"
+show_label = false

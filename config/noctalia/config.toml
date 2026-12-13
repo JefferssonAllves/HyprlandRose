@@ -1,0 +1,51 @@
+[shell]
+offline_mode = true
+settings_show_advanced = false
+
+[bar.main]
+enabled = false
+
+[wallpaper]
+enabled = false
+
+[wallpaper.default]
+path = "~/.config/hypr/rose-glass/wallpaper.png"
+
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "Rose"
+wallpaper_scheme = "m3-tonal-spot"
+
+[notification]
+enable_daemon = false
+
+[shell.panel]
+transparency_mode = "glass"
+launcher_placement = "floating"
+launcher_position = "center"
+control_center_placement = "floating"
+control_center_position = "bottom_right"
+floating_offset = 56
+open_near_click_control_center = false
+
+[shell.launcher]
+layout = "full"
+default_view = "all"
+compact = true
+fetch_exchange_rates = false
+
+[control_center]
+sidebar = "none"
+sidebar_section = "none"
+width = 600
+show_avatar_border = false
+show_session_button = true
+show_shortcut_labels = true
+shortcuts = [{ type = "wifi" }, { type = "bluetooth" }, { type = "session" }]
+
+[control_center.media]
+show_visualizer = false
+
+[control_center.calendar]
+show_events_card = false
