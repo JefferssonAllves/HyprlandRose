@@ -36,6 +36,148 @@ hidden_tabs = [ "system", "notifications", "screen-time" ]
 show_avatar_border = true
 show_shortcut_labels = false
 
+[desktop_widgets]
+schema_version = 2
+widget_order = [ "rose-clock", "rose-date", "rose-calendar", "rose-media", "rose-memory", "desktop-widget-0000000000000001" ]
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget.desktop-widget-0000000000000001]
+    box_height = 96.0
+    box_width = 240.0
+    cx = 230.40000915527344
+    cy = 891.6000366210938
+    output = "HDMI-A-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000001.settings]
+        background = true
+        background_opacity = 0.52
+        background_padding = 0
+        background_radius = 20
+        display = "graph"
+        show_label = true
+        stat = "cpu_usage"
+        stat2 = "cpu_temp"
+
+    [desktop_widgets.widget.rose-calendar]
+    box_height = 350.0
+    box_width = 360.0
+    cx = 1608.0001220703125
+    cy = 318.0
+    output = "HDMI-A-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "calendar"
+
+        [desktop_widgets.widget.rose-calendar.settings]
+        background = true
+        background_color = "surface"
+        background_opacity = 0.46
+        background_padding = 16
+        background_radius = 20
+        show_events = false
+        show_week_numbers = false
+
+    [desktop_widgets.widget.rose-clock]
+    box_height = 150.0
+    box_width = 480.0
+    cx = 422.4000244140625
+    cy = 232.8000030517578
+    output = "HDMI-A-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "clock"
+
+        [desktop_widgets.widget.rose-clock.settings]
+        background = false
+        background_color = "surface"
+        background_opacity = 0.65
+        background_padding = 16
+        background_radius = 20
+        center_text = false
+        color = "on_surface"
+        font_family = "Nunito"
+        format = "{:%H:%M}"
+        shadow = true
+
+    [desktop_widgets.widget.rose-date]
+    box_height = 70.0
+    box_width = 480.0
+    cx = 403.20001220703125
+    cy = 360.0
+    output = "HDMI-A-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "clock"
+
+        [desktop_widgets.widget.rose-date.settings]
+        background = false
+        background_color = "surface"
+        background_opacity = 0.65
+        background_padding = 16
+        background_radius = 20
+        center_text = false
+        color = "primary"
+        font_family = "Nunito"
+        format = "{:%A, %d de %B}"
+        shadow = true
+
+    [desktop_widgets.widget.rose-media]
+    box_height = 320.0
+    box_width = 528.0
+    cx = 388.8000183105469
+    cy = 609.6000366210938
+    output = "HDMI-A-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "media_player"
+
+        [desktop_widgets.widget.rose-media.settings]
+        album_art_background = true
+        album_art_blur = 32
+        audio_visualizer = true
+        background = true
+        background_color = "surface"
+        background_opacity = 1.0
+        background_padding = 16
+        background_radius = 20
+        color = "#FFFFFF"
+        font_family = "Nunito"
+        hide_when_no_media = false
+        layout = "vertical"
+
+    [desktop_widgets.widget.rose-memory]
+    box_height = 96.0
+    box_width = 240.0
+    cx = 547.2000122070312
+    cy = 891.6000366210938
+    output = "HDMI-A-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [desktop_widgets.widget.rose-memory.settings]
+        background = true
+        background_color = "surface"
+        background_opacity = 0.65
+        background_padding = 0
+        background_radius = 20
+        display = "graph"
+        show_label = true
+        stat = "ram_pct"
+
 [dock]
 auto_hide = false
 auto_hide_reveal_delay_ms = 0
@@ -91,7 +233,6 @@ settings_window_translucent = true
 
     [shell.animation]
     enabled = true
-    speed = 1.35
 
     [shell.launcher]
     app_grid = true
