@@ -33,4 +33,8 @@ done
 for dependency in Hyprland noctalia luciole hyprlock swaybg wpctl brightnessctl playerctl; do
     command -v "$dependency" >/dev/null || printf 'Dependência ausente: %s\n' "$dependency"
 done
+if ! command -v hyprpm >/dev/null; then
+    echo 'Para os botões das janelas, instale o Hyprbars conforme o README.'
+fi
+echo 'Para as pastas rosas no Luciole, selecione os ícones Breeze conforme o README.'
 echo 'Configuração instalada. Entre no Hyprland para usar o perfil.'
