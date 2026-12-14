@@ -307,8 +307,17 @@ hl.bind(mainMod .. " + CTRL + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + CTRL + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + CTRL + down",  hl.dsp.focus({ direction = "down" }))
 hl.bind("ALT + F4", hl.dsp.window.close())
-hl.bind("ALT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold all"))
-hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold all reverse"))
+local function switch_window(reverse)
+    local window = hl.get_active_window()
+    if window and (window.fullscreen or 0) ~= 0 then
+        hl.dispatch(hl.dsp.window.cycle_next({ next = not reverse }))
+        hl.dispatch(hl.dsp.window.bring_to_top())
+        return
+    end
+    hl.exec_cmd("noctalia msg window-switcher hold all" .. (reverse and " reverse" or ""))
+end
+hl.bind("ALT + Tab", function() switch_window(false) end)
+hl.bind("ALT + SHIFT + Tab", function() switch_window(true) end)
 hl.bind(mainMod .. " + up", hl.dsp.window.fullscreen({ mode = "maximized", action = "set" }))
 hl.bind(mainMod .. " + down", hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
 
