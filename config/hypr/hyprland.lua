@@ -586,7 +586,7 @@ hl.on("window.active", function(window)
     end
 end)
 
--- Store normal floating sizes by app ID, independent of the current workspace.
+-- Store floating sizes and maximization by app ID, independent of the workspace.
 local size_state_dir = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/hypr-rose"
 local size_state_file = size_state_dir .. "/window-sizes.tsv"
 local window_sizes = {}
@@ -594,8 +594,8 @@ do
     local file = io.open(size_state_file, "r")
     if file then
         for line in file:lines() do
-            local app, width, height = line:match("^([^%c]+)\t(%d+)\t(%d+)$")
-            if app then window_sizes[app] = { tonumber(width), tonumber(height) } end
+            local app, width, height, maximized = line:match("^([^%c]+)\t(%d+)\t(%d+)\t?([01]?)$")
+            if app then window_sizes[app] = { tonumber(width), tonumber(height), maximized == "1" } end
         end
         file:close()
     end
@@ -608,17 +608,24 @@ local function size_app_id(window)
 end
 
 hl.on("window.close", function(window)
-    if not window.floating or (window.fullscreen or 0) ~= 0 then return end
+    local mode = window.fullscreen or 0
+    if not window.floating or (mode ~= 0 and mode ~= 1) then return end
     local app, size = size_app_id(window), window.size
     if not app or not size or size.x < 1 or size.y < 1 then return end
-    local width, height = math.floor(size.x), math.floor(size.y)
     local previous = window_sizes[app]
-    if previous and previous[1] == width and previous[2] == height then return end
-    window_sizes[app] = { width, height }
+    local maximized = mode == 1
+    local width, height
+    if maximized then
+        width, height = previous and previous[1] or 0, previous and previous[2] or 0
+    else
+        width, height = math.floor(size.x), math.floor(size.y)
+    end
+    if previous and previous[1] == width and previous[2] == height and previous[3] == maximized then return end
+    window_sizes[app] = { width, height, maximized }
     local file = io.open(size_state_file .. ".tmp", "w")
     if not file then return end
     for id, dimensions in pairs(window_sizes) do
-        file:write(id, "\t", dimensions[1], "\t", dimensions[2], "\n")
+        file:write(id, "\t", dimensions[1], "\t", dimensions[2], "\t", dimensions[3] and "1" or "0", "\n")
     end
     if file:close() then os.rename(size_state_file .. ".tmp", size_state_file) end
 end)
@@ -627,19 +634,24 @@ hl.on("window.open", function(window)
     if not window.floating or (window.fullscreen or 0) ~= 0 then return end
     local size, monitor = window_sizes[size_app_id(window)], window.monitor
     if not size or not monitor then return end
-    local width, height = monitor.width, monitor.height
-    if monitor.transform % 2 ~= 0 then width, height = height, width end
-    local reserved = monitor.reserved
-    local max_width = math.floor(width / monitor.scale - reserved.left - reserved.right - 4)
-    local max_height = math.floor(height / monitor.scale - reserved.top - reserved.bottom - 28)
-    if max_width < 1 or max_height < 1 then return end
-    local w, h = math.min(size[1], max_width), math.min(size[2], max_height)
-    local left, top = monitor.x + reserved.left + 2, monitor.y + reserved.top + 26
-    local at = window.at
-    local x = math.max(left, math.min(at.x, left + max_width - w))
-    local y = math.max(top, math.min(at.y, top + max_height - h))
-    hl.dispatch(hl.dsp.window.resize({ window = window, relative = false, x = w, y = h }))
-    if x ~= at.x or y ~= at.y then
-        hl.dispatch(hl.dsp.window.move({ window = window, relative = false, x = x, y = y }))
+    if size[1] > 0 and size[2] > 0 then
+        local width, height = monitor.width, monitor.height
+        if monitor.transform % 2 ~= 0 then width, height = height, width end
+        local reserved = monitor.reserved
+        local max_width = math.floor(width / monitor.scale - reserved.left - reserved.right - 4)
+        local max_height = math.floor(height / monitor.scale - reserved.top - reserved.bottom - 28)
+        if max_width < 1 or max_height < 1 then return end
+        local w, h = math.min(size[1], max_width), math.min(size[2], max_height)
+        local left, top = monitor.x + reserved.left + 2, monitor.y + reserved.top + 26
+        local at = window.at
+        local x = math.max(left, math.min(at.x, left + max_width - w))
+        local y = math.max(top, math.min(at.y, top + max_height - h))
+        hl.dispatch(hl.dsp.window.resize({ window = window, relative = false, x = w, y = h }))
+        if x ~= at.x or y ~= at.y then
+            hl.dispatch(hl.dsp.window.move({ window = window, relative = false, x = x, y = y }))
+        end
+    end
+    if size[3] then
+        hl.dispatch(hl.dsp.window.fullscreen({ window = window, mode = "maximized", action = "set" }))
     end
 end)
