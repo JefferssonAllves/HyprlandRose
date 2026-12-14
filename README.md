@@ -21,6 +21,7 @@ O instalador faz backup dos arquivos de configuração substituídos e o setup s
 
 - A rolagem vem invertida apenas no touchpad. No touchpad, rolar para cima desce a página e rolar para baixo sobe. O mouse usa a direção padrão.
 - Pressione e solte **Super** para abrir o lançador. Repita para fechar. Os atalhos com **Super + outra tecla** funcionam separadamente.
+- **Super + L** bloqueia a sessão com o Hyprlock. A tela usa o papel de parede Rose escurecido e desfocado, relógio central com a fonte Nunito, data em português e campo de senha rosa e lilás. A data por extenso usa a localidade `pt_BR.UTF-8`.
 - **Alt + Tab** passa para a próxima janela e **Alt + Shift + Tab** volta na mesma ordem. O atalho prioriza a área de trabalho atual e usa o foco do Hyprland sem abrir um painel. Os cantos superiores não abrem o lançador nem o seletor do Noctalia automaticamente.
 - Ao soltar uma janela flutuante, o Winsnap mantém a borda inferior e o título dentro da área útil do monitor. A janela mantém o tamanho se couber na tela.
 - Ao fechar uma janela flutuante em tamanho normal, o perfil guarda a largura e a altura por aplicativo. A próxima janela recupera essas dimensões dentro da área útil do monitor. O histórico fica em `~/.local/state/hypr-rose/window-sizes.tsv` e continua disponível após sair da sessão. Janelas fechadas maximizadas reabrem maximizadas e preservam o último tamanho normal salvo. O modo de tela cheia (F11) não é gravado.
@@ -75,3 +76,5 @@ O limite inferior passou no monitor físico: uma janela solta além da borda vol
 Chrome e Brave foram fechados maximizados e reabriram maximizados após recarregar o compositor. O teste de tamanho normal de 820×530 também passou nos dois navegadores, abrindo um perfil temporário novo na reabertura para testar a restauração do Hyprland.
 
 A troca por teclado foi conferida com três janelas normais, maximizadas e em tela cheia. Passar pelos cantos superiores não abriu painel após a correção. Abrir outra janela deixou a posição das janelas existentes intacta. Os testes de lançador, tamanho do Brave e encaixe vertical passaram novamente.
+
+A tela de bloqueio foi renderizada com Hyprlock 0.9.7 em uma sessão Hyprland aninhada de 1280×720 e de 600×760. O protocolo de bloqueio foi confirmado na sessão de teste. O teste visual não usou a senha do usuário.
