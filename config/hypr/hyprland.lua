@@ -571,3 +571,16 @@ edge_dock_timer = hl.timer(function()
         hl.exec_cmd([[sh ~/.config/hypr/rose-glass/dock-edge.sh hide]])
     end
 end, {timeout=60, type="repeat"})
+
+-- A floating window opened over fullscreen stays above it until explicitly lowered.
+hl.on("window.active", function(window)
+    if not window or (window.fullscreen or 0) == 0 or not window.workspace then return end
+    local workspace_id = window.workspace.id
+    for _, other in ipairs(hl.get_windows()) do
+        if other.mapped and other.floating and not other.pinned
+            and (other.fullscreen or 0) == 0 and other.allowed_over_fullscreen
+            and other.workspace and other.workspace.id == workspace_id then
+            hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = other }))
+        end
+    end
+end)
