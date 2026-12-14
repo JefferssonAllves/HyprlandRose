@@ -17,6 +17,12 @@ O Chrome usa Wayland nativo e acompanha a escala do monitor. O Arduino IDE 2 usa
 
 O instalador faz backup dos arquivos de configuração substituídos e o setup seleciona Breeze no tema de ícones da sessão. O comando `./install.sh` continua disponível para quem só quer copiar o perfil sem instalar pacotes. O pacote do Arduino IDE não configura acesso a placas seriais.
 
+## Controles do perfil
+
+- A rolagem vem invertida no mouse e no touchpad. Rolar para cima desce a página. Rolar para baixo sobe.
+- Pressione e solte **Super** para abrir o lançador. Repita para fechar. Os atalhos com **Super + outra tecla** funcionam separadamente.
+- Ao fechar uma janela flutuante em tamanho normal, o perfil guarda a largura e a altura por aplicativo. A próxima janela recupera essas dimensões dentro da área útil do monitor. O histórico fica em `~/.local/state/hypr-rose/window-sizes.tsv` e continua disponível após sair da sessão. Janelas fechadas em tela cheia ou maximizadas não sobrescrevem o tamanho normal.
+
 ## Instalação
 
 1. Clone com `git clone https://github.com/JefferssonAllves/HyprlandRose.git` e entre com `cd HyprlandRose`.
@@ -59,3 +65,5 @@ gsettings set org.gnome.desktop.interface icon-theme breeze
 ## Validação
 
 Google Chrome 159 abriu uma página de teste em Wayland nativo e Arduino IDE 2.3.11 abriu um sketch de teste em XWayland com ampliação do compositor desativada. Foram conferidos o texto com acentos e a interface do editor no monitor físico em escala 1×. A instalação de configuração foi exercitada em um diretório de usuário temporário, incluindo backup na segunda execução. O arraste com Winsnap tem testes de saída ultrawide, monitor vertical com escala fracionária e lacunas entre monitores. A renderização dos dois aplicativos em outro monitor físico HiDPI ainda precisa ser conferida.
+
+Na sessão Hyprland, as duas opções de rolagem foram confirmadas ativas. Eventos de teclado testaram abrir e fechar o lançador com Super e o uso de Super em combinação. Terminal e Chrome foram fechados em 820×530 e reabertos nesse tamanho depois de recarregar a configuração. O Chrome foi reaberto em outro perfil temporário para separar o teste da restauração do próprio navegador.

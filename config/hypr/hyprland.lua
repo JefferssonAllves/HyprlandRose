@@ -265,11 +265,12 @@ hl.config({
         kb_rules   = "",
 
         follow_mouse = 0,
+        natural_scroll = true,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
         touchpad = {
-            natural_scroll = false,
+            natural_scroll = true,
         },
     },
 })
@@ -302,6 +303,9 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+for _, key in ipairs({"Super_L", "Super_R"}) do
+    hl.bind(key, hl.dsp.exec_cmd(menu), { release = true })
+end
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -575,5 +579,63 @@ hl.on("window.active", function(window)
             and other.workspace and other.workspace.id == workspace_id then
             hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = other }))
         end
+    end
+end)
+
+-- Store normal floating sizes by app ID, independent of the current workspace.
+local size_state_dir = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/hypr-rose"
+local size_state_file = size_state_dir .. "/window-sizes.tsv"
+local window_sizes = {}
+do
+    local file = io.open(size_state_file, "r")
+    if file then
+        for line in file:lines() do
+            local app, width, height = line:match("^([^%c]+)\t(%d+)\t(%d+)$")
+            if app then window_sizes[app] = { tonumber(width), tonumber(height) } end
+        end
+        file:close()
+    end
+end
+
+local function size_app_id(window)
+    local app = window.initial_class
+    if not app or app == "" then app = window.class end
+    if app and app ~= "" and not app:find("%c") then return app end
+end
+
+hl.on("window.close", function(window)
+    if not window.floating or (window.fullscreen or 0) ~= 0 then return end
+    local app, size = size_app_id(window), window.size
+    if not app or not size or size.x < 1 or size.y < 1 then return end
+    local width, height = math.floor(size.x), math.floor(size.y)
+    local previous = window_sizes[app]
+    if previous and previous[1] == width and previous[2] == height then return end
+    window_sizes[app] = { width, height }
+    local file = io.open(size_state_file .. ".tmp", "w")
+    if not file then return end
+    for id, dimensions in pairs(window_sizes) do
+        file:write(id, "\t", dimensions[1], "\t", dimensions[2], "\n")
+    end
+    if file:close() then os.rename(size_state_file .. ".tmp", size_state_file) end
+end)
+
+hl.on("window.open", function(window)
+    if not window.floating or (window.fullscreen or 0) ~= 0 then return end
+    local size, monitor = window_sizes[size_app_id(window)], window.monitor
+    if not size or not monitor then return end
+    local width, height = monitor.width, monitor.height
+    if monitor.transform % 2 ~= 0 then width, height = height, width end
+    local reserved = monitor.reserved
+    local max_width = math.floor(width / monitor.scale - reserved.left - reserved.right - 4)
+    local max_height = math.floor(height / monitor.scale - reserved.top - reserved.bottom - 28)
+    if max_width < 1 or max_height < 1 then return end
+    local w, h = math.min(size[1], max_width), math.min(size[2], max_height)
+    local left, top = monitor.x + reserved.left + 2, monitor.y + reserved.top + 26
+    local at = window.at
+    local x = math.max(left, math.min(at.x, left + max_width - w))
+    local y = math.max(top, math.min(at.y, top + max_height - h))
+    hl.dispatch(hl.dsp.window.resize({ window = window, relative = false, x = w, y = h }))
+    if x ~= at.x or y ~= at.y then
+        hl.dispatch(hl.dsp.window.move({ window = window, relative = false, x = x, y = y }))
     end
 end)

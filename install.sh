@@ -37,4 +37,6 @@ if ! command -v hyprpm >/dev/null; then
     echo 'Para os botões das janelas, instale o Hyprbars conforme o README.'
 fi
 echo 'Para as pastas rosas no Luciole, selecione os ícones Breeze conforme o README.'
+echo 'Rolagem invertida no mouse e no touchpad: para cima desce, para baixo sobe.'
+echo 'Pressione e solte Super para abrir ou fechar o lançador.'
 echo 'Configuração instalada. Entre no Hyprland para usar o perfil.'
