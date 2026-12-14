@@ -17,7 +17,7 @@ index fbe6c1f..15280af 100644
 +            GradientStop { position: 1; color: "#48c59aff" }
 +        }
 diff --git a/src/daemon.cpp b/src/daemon.cpp
-index 52636c8..bfb6ac1 100644
+index 52636c8..6e8c608 100644
 --- a/src/daemon.cpp
 +++ b/src/daemon.cpp
 @@ -80 +80,24 @@ DragSnapDaemon::DragSnapDaemon(QObject *parent)
@@ -46,25 +46,35 @@ index 52636c8..bfb6ac1 100644
 +                            return;
 +                        }
 +                    }
-@@ -298,0 +322,20 @@ void DragSnapDaemon::handleEventLine(const QByteArray &line) {
-+        // Keep the titlebar reachable after a free drop, without moving the
-+        // window while Hyprland still owns the drag.
+@@ -298,0 +322,30 @@ void DragSnapDaemon::handleEventLine(const QByteArray &line) {
++        // Keep a free drop within the work area after Hyprland releases the drag.
 +        if (sample.ok && sample.hasWindow && sample.window.floating && !sample.window.fullscreen) {
-+            for (const auto &monitor : m_lastSnapshot.monitors) {
-+                if (monitor.id != sample.window.monitorId)
-+                    continue;
-+                const int minimumY = monitor.usableArea().top() + (sample.window.hasTitlebar ? m_lastSnapshot.titlebarHeight : 0) + m_lastSnapshot.borderSize;
-+                if (sample.window.y >= minimumY)
++            const auto dropped = HyprSocket::queryDragSample(m_cmdSocket, m_lastSnapshot.hyprbarsEnabled);
++            if (dropped.ok && dropped.hasWindow && dropped.window.address == sample.window.address
++                && dropped.window.floating && !dropped.window.fullscreen) {
++                for (const auto &monitor : m_lastSnapshot.monitors) {
++                    if (monitor.id != dropped.window.monitorId)
++                        continue;
++                    const auto area = monitor.usableArea();
++                    const auto &window = dropped.window;
++                    const int border = m_lastSnapshot.borderSize;
++                    const int top = area.top() + (window.hasTitlebar ? m_lastSnapshot.titlebarHeight : 0) + border;
++                    const int bottom = area.y() + area.height() - border;
++                    if (bottom <= top)
++                        break;
++                    const int height = qMin(window.height, bottom - top);
++                    const int y = qBound(top, window.y, bottom - height);
++                    if (height != window.height) {
++                        HyprSocket::snapWindow(m_cmdSocket, window.address,
++                            SnapRect{window.x, y, window.width, height, {}}, true, 0);
++                    } else if (y != window.y) {
++                        const auto command = QStringLiteral(
++                            "dispatch hl.dsp.window.move({ x = %1, y = %2, relative = false, window = \"address:%3\" })")
++                            .arg(window.x).arg(y).arg(window.address);
++                        HyprSocket::request(m_cmdSocket, command.toUtf8());
++                    }
 +                    break;
-+                const auto dropped = HyprSocket::queryDragSample(m_cmdSocket, m_lastSnapshot.hyprbarsEnabled);
-+                if (dropped.ok && dropped.hasWindow && dropped.window.address == sample.window.address
-+                    && dropped.window.floating && !dropped.window.fullscreen && dropped.window.y < minimumY) {
-+                    const auto command = QStringLiteral(
-+                        "dispatch hl.dsp.window.move({ x = %1, y = %2, relative = false, window = \"address:%3\" })")
-+                        .arg(dropped.window.x).arg(minimumY).arg(dropped.window.address);
-+                    HyprSocket::request(m_cmdSocket, command.toUtf8());
 +                }
-+                break;
 +            }
 +        }
 diff --git a/src/dragsnap.cpp b/src/dragsnap.cpp

@@ -503,26 +503,30 @@ hl.window_rule({
     no_shadow = true,
 })
 
--- Keep floating titlebars below the monitor's reserved top panel.
-local function keep_titlebars_visible()
+-- Keep normal windows between the reserved bars when opening or changing displays.
+local function fit_windows_vertically()
     for _, window in ipairs(hl.get_windows()) do
         if window.mapped and window.floating and (window.fullscreen or 0) == 0 and window.monitor then
-            local monitor = window.monitor
-            local at = window.at
+            local monitor, at, size = window.monitor, window.at, window.size
             local reserved = monitor.reserved
-            local x = at.x or at[1]
-            local y = at.y or at[2]
-            local top = type(reserved) == "table" and (reserved.top or reserved[2] or 0) or 0
-            -- Hyprbars occupies 24 px above the client; leave the 2 px rim accessible.
-            local minimum = monitor.y + top + 26
-            if y and x and y < minimum then
-                hl.dispatch(hl.dsp.window.move({window=window, x=x, y=minimum, relative=false}))
+            local pixels = monitor.transform % 2 == 0 and monitor.height or monitor.width
+            local top = monitor.y + reserved.top + 26
+            local bottom = monitor.y + math.floor(pixels / monitor.scale) - reserved.bottom - 2
+            if bottom > top then
+                local height = math.min(size.y, bottom - top)
+                local y = math.max(top, math.min(at.y, bottom - height))
+                if height ~= size.y then
+                    hl.dispatch(hl.dsp.window.resize({window=window, x=size.x, y=height, relative=false}))
+                end
+                if y ~= at.y then
+                    hl.dispatch(hl.dsp.window.move({window=window, x=at.x, y=y, relative=false}))
+                end
             end
         end
     end
 end
-hl.on("window.open", keep_titlebars_visible)
-hl.on("monitor.layout_changed", keep_titlebars_visible)
+hl.on("window.open", fit_windows_vertically)
+hl.on("monitor.layout_changed", fit_windows_vertically)
 
 -- Reveal Noctalia anywhere on the bottom edge; keep it open while using its region.
 local edge_dock_visible = false
