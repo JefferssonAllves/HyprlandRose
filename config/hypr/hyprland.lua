@@ -265,7 +265,7 @@ hl.config({
         kb_rules   = "",
 
         follow_mouse = 0,
-        natural_scroll = true,
+        natural_scroll = false,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
