@@ -315,14 +315,47 @@ hl.bind(mainMod .. " + CTRL + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + CTRL + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + CTRL + down",  hl.dsp.focus({ direction = "down" }))
 hl.bind("ALT + F4", hl.dsp.window.close())
+-- Raising a window changes stacking order, so keep the keyboard cycle separate.
+local switch_order, switch_serial = {}, 0
+local function register_switch_window(window)
+    switch_serial = switch_serial + 1
+    switch_order[window.address] = switch_serial
+end
+for _, window in ipairs(hl.get_windows()) do register_switch_window(window) end
+hl.on("window.open", register_switch_window)
+hl.on("window.close", function(window) switch_order[window.address] = nil end)
+
 local function switch_window(reverse)
-    local window = hl.get_active_window()
-    if window and (window.fullscreen or 0) ~= 0 then
-        hl.dispatch(hl.dsp.window.cycle_next({ next = not reverse }))
-        hl.dispatch(hl.dsp.window.bring_to_top())
-        return
+    local current = hl.get_active_window()
+    local workspace = current and current.workspace or hl.get_active_workspace()
+    if not workspace then return end
+
+    local local_windows, other_windows = {}, {}
+    for _, window in ipairs(hl.get_windows()) do
+        if window.mapped and not window.hidden and window.workspace and not window.workspace.special then
+            local same_workspace = window.workspace.id == workspace.id
+            local behind_fullscreen = same_workspace and current and (current.fullscreen or 0) ~= 0
+            if switch_order[window.address] and (window.accepts_input or behind_fullscreen) then
+                local candidates = same_workspace and local_windows or other_windows
+                candidates[#candidates + 1] = window
+            end
+        end
     end
-    hl.exec_cmd("noctalia msg window-switcher hold all" .. (reverse and " reverse" or ""))
+
+    local candidates = #local_windows > 1 and local_windows or other_windows
+    if #candidates == 0 then candidates = local_windows end
+    if #candidates == 0 then return end
+    table.sort(candidates, function(a, b) return switch_order[a.address] < switch_order[b.address] end)
+    local index = reverse and 1 or #candidates
+    for i, window in ipairs(candidates) do
+        if current and window.address == current.address then
+            index = i
+            break
+        end
+    end
+    local target = candidates[(index - 1 + (reverse and -1 or 1)) % #candidates + 1]
+    hl.dispatch(hl.dsp.focus({ window = target }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = target }))
 end
 hl.bind("ALT + Tab", function() switch_window(false) end)
 hl.bind("ALT + SHIFT + Tab", function() switch_window(true) end)
@@ -504,29 +537,28 @@ hl.window_rule({
 })
 
 -- Keep normal windows between the reserved bars when opening or changing displays.
-local function fit_windows_vertically()
-    for _, window in ipairs(hl.get_windows()) do
-        if window.mapped and window.floating and (window.fullscreen or 0) == 0 and window.monitor then
-            local monitor, at, size = window.monitor, window.at, window.size
-            local reserved = monitor.reserved
-            local pixels = monitor.transform % 2 == 0 and monitor.height or monitor.width
-            local top = monitor.y + reserved.top + 26
-            local bottom = monitor.y + math.floor(pixels / monitor.scale) - reserved.bottom - 2
-            if bottom > top then
-                local height = math.min(size.y, bottom - top)
-                local y = math.max(top, math.min(at.y, bottom - height))
-                if height ~= size.y then
-                    hl.dispatch(hl.dsp.window.resize({window=window, x=size.x, y=height, relative=false}))
-                end
-                if y ~= at.y then
-                    hl.dispatch(hl.dsp.window.move({window=window, x=at.x, y=y, relative=false}))
-                end
+local function fit_window_vertically(window)
+    if window.mapped and window.floating and (window.fullscreen or 0) == 0 and window.monitor then
+        local monitor, at, size = window.monitor, window.at, window.size
+        local reserved = monitor.reserved
+        local pixels = monitor.transform % 2 == 0 and monitor.height or monitor.width
+        local top = monitor.y + reserved.top + 26
+        local bottom = monitor.y + math.floor(pixels / monitor.scale) - reserved.bottom - 2
+        if bottom > top then
+            local height = math.min(size.y, bottom - top)
+            local y = math.max(top, math.min(at.y, bottom - height))
+            if height ~= size.y then
+                hl.dispatch(hl.dsp.window.resize({window=window, x=size.x, y=height, relative=false}))
+            end
+            if y ~= at.y then
+                hl.dispatch(hl.dsp.window.move({window=window, x=at.x, y=y, relative=false}))
             end
         end
     end
 end
-hl.on("window.open", fit_windows_vertically)
-hl.on("monitor.layout_changed", fit_windows_vertically)
+hl.on("monitor.layout_changed", function()
+    for _, window in ipairs(hl.get_windows()) do fit_window_vertically(window) end
+end)
 
 -- Reveal Noctalia anywhere on the bottom edge; keep it open while using its region.
 local edge_dock_visible = false
@@ -633,7 +665,10 @@ end)
 hl.on("window.open", function(window)
     if not window.floating or (window.fullscreen or 0) ~= 0 then return end
     local size, monitor = window_sizes[size_app_id(window)], window.monitor
-    if not size or not monitor then return end
+    if not size or not monitor then
+        fit_window_vertically(window)
+        return
+    end
     if size[1] > 0 and size[2] > 0 then
         local width, height = monitor.width, monitor.height
         if monitor.transform % 2 ~= 0 then width, height = height, width end
@@ -644,8 +679,13 @@ hl.on("window.open", function(window)
         local w, h = math.min(size[1], max_width), math.min(size[2], max_height)
         local left, top = monitor.x + reserved.left + 2, monitor.y + reserved.top + 26
         local at = window.at
-        local x = math.max(left, math.min(at.x, left + max_width - w))
-        local y = math.max(top, math.min(at.y, top + max_height - h))
+        local current = window.size
+        local x = math.floor(at.x + (current.x - w) / 2)
+        local y = math.floor(at.y + (current.y - h) / 2)
+        if x < left or x > left + max_width - w or y < top or y > top + max_height - h then
+            x = left + math.floor((max_width - w) / 2)
+            y = top + math.floor((max_height - h) / 2)
+        end
         hl.dispatch(hl.dsp.window.resize({ window = window, relative = false, x = w, y = h }))
         if x ~= at.x or y ~= at.y then
             hl.dispatch(hl.dsp.window.move({ window = window, relative = false, x = x, y = y }))

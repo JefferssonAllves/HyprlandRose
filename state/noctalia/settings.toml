@@ -210,7 +210,7 @@ smart_auto_hide = false
 
 [hot_corners]
 delay_ms = 150
-enabled = true
+enabled = false
 
     [hot_corners.top_left]
     action = "launcher"
