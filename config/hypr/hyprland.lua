@@ -55,6 +55,10 @@ local menu        = "noctalia msg panel-toggle launcher"
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
+-- Legacy apps render at native pixel resolution instead of being stretched by XWayland.
+if not os.getenv("PATH") then hl.env("PATH", "/usr/local/bin:/usr/bin") end
+hl.config({ xwayland = { enabled = true, force_zero_scaling = true } })
+
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
@@ -101,7 +105,7 @@ hl.config({
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = true,
 
-        snap = { enabled = true },
+        snap = { enabled = true, monitor_gap = 0 },
 
         -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing = false,
@@ -466,8 +470,9 @@ hl.window_rule({ match = { class = "^foot$" }, opacity = "0.96 0.91 1.0" })
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("swaybg -i ~/.config/hypr/rose-glass/wallpaper.png -m fill")
+    hl.exec_cmd([[test ! -x "$HOME/.local/bin/winsnap" || exec "$HOME/.local/bin/winsnap" daemon]])
     hl.exec_cmd("noctalia --daemon")
-    hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload")
+    hl.exec_cmd("command -v hyprpm >/dev/null && hyprpm reload && hyprctl reload")
 end)
 
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
@@ -495,9 +500,7 @@ hl.window_rule({
 })
 
 -- Keep floating titlebars below the monitor's reserved top panel.
-local titlebar_pointer_held = false
 local function keep_titlebars_visible()
-    if titlebar_pointer_held then return end
     for _, window in ipairs(hl.get_windows()) do
         if window.mapped and window.floating and (window.fullscreen or 0) == 0 and window.monitor then
             local monitor = window.monitor
@@ -514,19 +517,8 @@ local function keep_titlebars_visible()
         end
     end
 end
-titlebar_guard = hl.timer(keep_titlebars_visible, {timeout=50, type="repeat"})
 hl.on("window.open", keep_titlebars_visible)
 hl.on("monitor.layout_changed", keep_titlebars_visible)
-
--- Observe buttons without consuming the application's click or drag.
-for _, button in ipairs({272, 273, 274}) do
-    hl.bind("mouse:" .. button, function()
-        titlebar_pointer_held = true
-    end, {non_consuming=true, ignore_mods=true})
-    hl.bind("mouse:" .. button, function()
-        titlebar_pointer_held = false
-    end, {non_consuming=true, ignore_mods=true, release=true})
-end
 
 -- Reveal Noctalia anywhere on the bottom edge; keep it open while using its region.
 local edge_dock_visible = false
@@ -559,7 +551,8 @@ edge_dock_timer = hl.timer(function()
     local x, y = cursor.x or cursor[1], cursor.y or cursor[2]
     local monitor = hl.get_monitor_at(x, y)
     if not monitor then return end
-    local bottom = monitor.y + monitor.height / monitor.scale
+    local height = monitor.transform % 2 == 0 and monitor.height or monitor.width
+    local bottom = monitor.y + height / monitor.scale
     if y >= bottom - 3 then
         if not edge_dock_visible then
             edge_dock_visible = true

@@ -1,6 +1,21 @@
 # Hypr Rose
 
-Configuração independente para Hyprland, com Noctalia e Luciole. Inclui a paleta roxa e rosa, wallpaper, animações, efeitos de janela, barra, dock revelado pela borda inferior, seletor de janelas, atalhos de mídia e configuração do Luciole. O Luciole é o único aplicativo incluído no perfil. Os programas são instalados pelos canais da distribuição ou pelos projetos originais. O repositório contém somente configuração e recursos visuais.
+Configuração independente para Hyprland, com Noctalia e Luciole. Inclui a paleta roxa e rosa, wallpaper, animações, efeitos de janela, barra, dock revelado pela borda inferior, seletor de janelas, atalhos de mídia e configuração do Luciole. O Luciole continua sendo o gerenciador de arquivos do perfil. O setup completo também instala Chrome e Arduino IDE 2. Os programas são instalados pelos canais da distribuição ou pelos projetos originais. O repositório contém somente configuração e recursos visuais.
+
+## Atualizar no CachyOS
+
+Em uma sessão Hyprland, rode os dois comandos dentro do clone existente.
+
+```sh
+git pull --ff-only
+./setup.sh
+```
+
+Em um computador sem o clone, rode antes `git clone https://github.com/JefferssonAllves/HyprlandRose.git` e `cd HyprlandRose`. O setup é para CachyOS ou Arch x86_64. Ele instala os pacotes oficiais, revisa com você as receitas AUR do Chrome e do Arduino IDE 2 se estiverem ausentes, compila o Winsnap e habilita o Hyprbars. Pode pedir sua senha e confirmação ao instalar pacotes. Depois, saia e entre novamente no Hyprland para iniciar os componentes na versão atualizada.
+
+O Chrome usa Wayland nativo e acompanha a escala do monitor. O Arduino IDE 2 usa XWayland porque o backend nativo de sua versão Electron pode travar ao iniciar no Hyprland. O perfil desativa a ampliação da imagem do XWayland para manter o desenho nítido. Se a interface do Arduino ficar pequena em uma tela HiDPI, aumente o zoom no menu View. O perfil instala Noto e Liberation, mantém suavização de texto e desativa renderização RGB por subpixel para funcionar também com painéis rotacionados. O Chrome usa a edição oficial para Linux. Tema, conta, extensões e favoritos podem ser sincronizados pelo próprio Chrome.
+
+O instalador faz backup dos arquivos de configuração substituídos e o setup seleciona Breeze no tema de ícones da sessão. O comando `./install.sh` continua disponível para quem só quer copiar o perfil sem instalar pacotes. O pacote do Arduino IDE não configura acesso a placas seriais.
 
 ## Instalação
 
@@ -15,7 +30,7 @@ O instalador usa `~/.config` e guarda cópias dos arquivos substituídos no dire
 
 A configuração escolhe automaticamente o modo e a escala dos monitores. Os widgets de área de trabalho ficam em `config/noctalia/desktop-rose.toml` e foram posicionados para 1600×900 no HDMI-A-1. Se seu monitor tiver outro nome ou resolução, ajuste a saída e as posições nas configurações de widgets do Noctalia. O teclado está em ABNT e o idioma em português do Brasil, se a localidade estiver disponível.
 
-O encaixe básico usa o recurso nativo do Hyprland. A prévia de encaixe do Winsnap e os plugins extras do Noctalia não fazem parte deste pacote.
+O encaixe básico usa o recurso nativo do Hyprland. O setup completo instala a prévia e o encaixe por bordas do Winsnap, com suporte à geometria de cada monitor. Os plugins extras do Noctalia são separados.
 
 ## Botões das janelas e pastas rosas no CachyOS
 
@@ -40,3 +55,7 @@ Selecione o Breeze como tema de ícones do usuário. O Luciole usa a cor primár
 ```sh
 gsettings set org.gnome.desktop.interface icon-theme breeze
 ```
+
+## Validação
+
+Google Chrome 159 abriu uma página de teste em Wayland nativo e Arduino IDE 2.3.11 abriu um sketch de teste em XWayland com ampliação do compositor desativada. Foram conferidos o texto com acentos e a interface do editor no monitor físico em escala 1×. A instalação de configuração foi exercitada em um diretório de usuário temporário, incluindo backup na segunda execução. O arraste com Winsnap tem testes de saída ultrawide, monitor vertical com escala fracionária e lacunas entre monitores. A renderização dos dois aplicativos em outro monitor físico HiDPI ainda precisa ser conferida.
