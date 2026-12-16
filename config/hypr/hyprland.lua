@@ -378,6 +378,22 @@ function restore_window()
     end
 end
 
+-- A shell may focus a minimized window by opening the entire parking workspace.
+hl.on("workspace.special_active", function(workspace, monitor)
+    if not workspace or workspace.name ~= "special:minimized" then return end
+    hl.timer(function()
+        local shown = monitor.active_special_workspace
+        if not shown or shown.name ~= "special:minimized" then return end
+        local window = hl.get_active_window()
+        if window and window.monitor and window.monitor.id == monitor.id
+            and window.workspace and window.workspace.name == shown.name then
+            hl.dispatch(hl.dsp.window.move({ window = window, workspace = monitor.active_workspace, follow = false }))
+        end
+        shown = monitor.active_special_workspace
+        if shown and shown.name == "special:minimized" then monitor:set_special_workspace(nil) end
+    end, { timeout = 1 })
+end)
+
 hl.bind(mainMod .. " + minus", minimize_window)
 hl.bind(mainMod .. " + SHIFT + minus", restore_window)
 
