@@ -378,21 +378,21 @@ function restore_window()
     end
 end
 
--- A shell may focus a minimized window by opening the entire parking workspace.
-hl.on("workspace.special_active", function(workspace, monitor)
-    if not workspace or workspace.name ~= "special:minimized" then return end
-    hl.timer(function()
+-- Recover even when a shell opens the parking workspace after a delayed focus.
+local function hide_minimized_workspace()
+    for _, monitor in ipairs(hl.get_monitors()) do
         local shown = monitor.active_special_workspace
-        if not shown or shown.name ~= "special:minimized" then return end
-        local window = hl.get_active_window()
-        if window and window.monitor and window.monitor.id == monitor.id
-            and window.workspace and window.workspace.name == shown.name then
-            hl.dispatch(hl.dsp.window.move({ window = window, workspace = monitor.active_workspace, follow = false }))
+        if shown and shown.name == "special:minimized" then
+            local window = hl.get_active_window()
+            if window and window.monitor and window.monitor.id == monitor.id
+                and window.workspace and window.workspace.name == shown.name then
+                hl.dispatch(hl.dsp.window.move({ window = window, workspace = monitor.active_workspace, follow = false }))
+            end
+            shown = monitor.active_special_workspace
+            if shown and shown.name == "special:minimized" then monitor:set_special_workspace(nil) end
         end
-        shown = monitor.active_special_workspace
-        if shown and shown.name == "special:minimized" then monitor:set_special_workspace(nil) end
-    end, { timeout = 1 })
-end)
+    end
+end
 
 hl.bind(mainMod .. " + minus", minimize_window)
 hl.bind(mainMod .. " + SHIFT + minus", restore_window)
@@ -602,6 +602,7 @@ for _, key in ipairs({"mouse:272", "Escape", "Return"}) do
     end, {non_consuming=true, ignore_mods=true, transparent=true, release=true})
 end
 edge_dock_timer = hl.timer(function()
+    hide_minimized_workspace()
     local cursor = hl.get_cursor_pos()
     if not cursor then return end
     local x, y = cursor.x or cursor[1], cursor.y or cursor[2]
