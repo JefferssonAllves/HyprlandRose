@@ -78,3 +78,5 @@ Chrome e Brave foram fechados maximizados e reabriram maximizados após recarreg
 A troca por teclado foi conferida com três janelas normais, maximizadas e em tela cheia. Passar pelos cantos superiores não abriu painel após a correção. Abrir outra janela deixou a posição das janelas existentes intacta. Os testes de lançador, tamanho do Brave e encaixe vertical passaram novamente.
 
 A tela de bloqueio foi renderizada com Hyprlock 0.9.7 em uma sessão Hyprland aninhada de 1280×720 e de 600×760. O protocolo de bloqueio foi confirmado na sessão de teste. O teste visual não usou a senha do usuário.
+
+Quando outra janela assume o estado maximizado nativo do Hyprland, a janela anterior conserva a área ocupada na tela e pode voltar ao tamanho normal pelo botão de maximizar ou Super + seta para baixo. O teste com duas janelas confirmou a preservação da área ao trocar de foco e maximizar a segunda, além da restauração das dimensões iniciais por comando explícito.

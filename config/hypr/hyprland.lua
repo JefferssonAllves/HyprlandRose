@@ -359,12 +359,90 @@ local function switch_window(reverse)
 end
 hl.bind("ALT + Tab", function() switch_window(false) end)
 hl.bind("ALT + SHIFT + Tab", function() switch_window(true) end)
-hl.bind(mainMod .. " + up", hl.dsp.window.fullscreen({ mode = "maximized", action = "set" }))
-hl.bind(mainMod .. " + down", hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
+-- Hyprland allows one native maximized window per workspace. Keep the old
+-- window's frame full size when another window takes that native state.
+local maximized_windows, pending_unmaximize, preserved_maximized = {}, {}, {}
+for _, window in ipairs(hl.get_windows()) do
+    if window.fullscreen == 1 then maximized_windows[window.address] = true end
+end
+
+local function preserve_maximized(window)
+    local monitor, size, at = window.monitor, window.size, window.at
+    if not monitor then return end
+    local width, height = monitor.width, monitor.height
+    if monitor.transform % 2 ~= 0 then width, height = height, width end
+    local reserved = monitor.reserved
+    local w = math.floor(width / monitor.scale - reserved.left - reserved.right - 4)
+    local h = math.floor(height / monitor.scale - reserved.top - reserved.bottom - 28)
+    if w < 1 or h < 1 then return end
+    local x, y = monitor.x + reserved.left + 2, monitor.y + reserved.top + 26
+    preserved_maximized[window.address] = { restore_size = size, restore_at = at, w = w, h = h, x = x, y = y }
+    hl.dispatch(hl.dsp.window.resize({ window = window, relative = false, x = w, y = h }))
+    hl.dispatch(hl.dsp.window.move({ window = window, relative = false, x = x, y = y }))
+end
+
+hl.on("window.fullscreen", function(window)
+    local addr = window.address
+    if window.fullscreen == 1 then
+        maximized_windows[addr] = true
+        pending_unmaximize[addr] = nil
+        for other_addr, other in pairs(pending_unmaximize) do
+            if other.mapped and other.floating and other.fullscreen == 0
+                and other.workspace and window.workspace and other.workspace.id == window.workspace.id then
+                pending_unmaximize[other_addr] = nil
+                preserve_maximized(other)
+            end
+        end
+    elseif maximized_windows[addr] then
+        maximized_windows[addr] = nil
+        if window.fullscreen == 0 then pending_unmaximize[addr] = window end
+    end
+end)
+
+hl.on("window.close", function(window)
+    maximized_windows[window.address] = nil
+    pending_unmaximize[window.address] = nil
+end)
+
+local function get_preserved_maximization(window)
+    local previous = preserved_maximized[window.address]
+    if previous then
+        local size, at = window.size, window.at
+        if size.x ~= previous.w or size.y ~= previous.h or at.x ~= previous.x or at.y ~= previous.y then
+            preserved_maximized[window.address] = nil
+            return nil
+        end
+    end
+    return previous
+end
+
+function change_window_maximization(action)
+    local window = hl.get_active_window()
+    if not window then return end
+    local previous = get_preserved_maximization(window)
+    if previous then
+        if action == "set" then return end
+        preserved_maximized[window.address] = nil
+        hl.dispatch(hl.dsp.window.resize({ window = window, relative = false, x = previous.restore_size.x, y = previous.restore_size.y }))
+        hl.dispatch(hl.dsp.window.move({ window = window, relative = false, x = previous.restore_at.x, y = previous.restore_at.y }))
+        return
+    end
+    -- A deliberate restore must not be mistaken for a fullscreen transfer.
+    if action == "unset" or (action == "toggle" and window.fullscreen == 1) then
+        maximized_windows[window.address] = nil
+    end
+    hl.dispatch(hl.dsp.window.fullscreen({ window = window, mode = "maximized", action = action }))
+end
+
+hl.bind(mainMod .. " + up", function() change_window_maximization("set") end)
+hl.bind(mainMod .. " + down", function() change_window_maximization("unset") end)
+
 
 function minimize_window()
     local window = hl.get_active_window()
     if not window or window.workspace.name == "special:minimized" then return end
+    maximized_windows[window.address] = nil
+    pending_unmaximize[window.address] = nil
     hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
     hl.dispatch(hl.dsp.window.move({ window = window, workspace = "special:minimized", follow = false }))
 end
@@ -409,7 +487,7 @@ if hl.plugin and hl.plugin.hyprbars then
         bar_precedence_over_border = true,
         icon_on_hover = false,
         inactive_button_color = "rgb(795b83)",
-        on_double_click = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+        on_double_click = [[hyprctl eval 'change_window_maximization("toggle")']],
     } } })
 
     hl.plugin.hyprbars.add_button({
@@ -418,7 +496,7 @@ if hl.plugin and hl.plugin.hyprbars then
     })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(dbb5fa)", fg_color = "rgb(302037)", size = 12, icon = "",
-        action = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+        action = [[hyprctl eval 'change_window_maximization("toggle")']],
     })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(b492cf)", fg_color = "rgb(302037)", size = 12, icon = "",
@@ -602,6 +680,7 @@ for _, key in ipairs({"mouse:272", "Escape", "Return"}) do
     end, {non_consuming=true, ignore_mods=true, transparent=true, release=true})
 end
 edge_dock_timer = hl.timer(function()
+    pending_unmaximize = {}
     hide_minimized_workspace()
     local cursor = hl.get_cursor_pos()
     if not cursor then return end
@@ -658,13 +737,17 @@ end
 
 hl.on("window.close", function(window)
     local mode = window.fullscreen or 0
+    local preserved = get_preserved_maximization(window)
+    preserved_maximized[window.address] = nil
     if not window.floating or (mode ~= 0 and mode ~= 1) then return end
     local app, size = size_app_id(window), window.size
     if not app or not size or size.x < 1 or size.y < 1 then return end
     local previous = window_sizes[app]
-    local maximized = mode == 1
+    local maximized = mode == 1 or preserved ~= nil
     local width, height
-    if maximized then
+    if preserved then
+        width, height = preserved.restore_size.x, preserved.restore_size.y
+    elseif maximized then
         width, height = previous and previous[1] or 0, previous and previous[2] or 0
     else
         width, height = math.floor(size.x), math.floor(size.y)
